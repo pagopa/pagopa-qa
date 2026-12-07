@@ -13,7 +13,7 @@ from pathlib import Path
 
 import psycopg2
 
-ORG_FISCAL_CODE = "00136380805"
+ORG_FISCAL_CODE = "00347720781"
 DB_NAME = "apd"
 SCHEMA = "apd"
 DEFAULT_CSV = Path(__file__).with_name("debiti_non_pagati.csv")
