@@ -1,0 +1,414 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Testing Assessment – Rivalutazione dicembre 2026</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700;900&family=DM+Sans:wght@400;500;700&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#f4f6fa; --surface:#ffffff; --surface2:#edf0f7;
+    --teal:#008c6e; --teal-bright:#00b894; --cyan:#0891b2; --amber:#c2740a;
+    --text:#1a1f2e; --text-dim:#4b5563; --text-muted:#9aa3b5;
+    --border:rgba(20,30,50,0.10); --shadow:0 10px 30px rgba(20,30,50,0.08);
+  }
+  @media (prefers-color-scheme: dark){
+    :root:not([data-theme="light"]){
+      --bg:#0a0e17; --surface:#141b2b; --surface2:#1c2540;
+      --teal:#00d4aa; --teal-bright:#00e6bb; --cyan:#22d3ee; --amber:#f5a524;
+      --text:#e8edf5; --text-dim:#8fa0c2; --text-muted:#54628a;
+      --border:rgba(255,255,255,0.09); --shadow:0 10px 30px rgba(0,0,0,0.35);
+    }
+  }
+  :root[data-theme="dark"]{
+    --bg:#0a0e17; --surface:#141b2b; --surface2:#1c2540;
+    --teal:#00d4aa; --teal-bright:#00e6bb; --cyan:#22d3ee; --amber:#f5a524;
+    --text:#e8edf5; --text-dim:#8fa0c2; --text-muted:#54628a;
+    --border:rgba(255,255,255,0.09); --shadow:0 10px 30px rgba(0,0,0,0.35);
+  }
+
+  *,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+  html,body{height:100%;background:var(--bg);color:var(--text);font-family:'DM Sans',system-ui,sans-serif;overflow:hidden}
+  body{width:100%}
+
+  .deck{position:relative;width:100%;height:100%}
+  .slide{
+    position:absolute;inset:0;display:flex;flex-direction:column;justify-content:center;
+    padding:clamp(24px,4.5vw,72px) clamp(20px,6vw,96px);
+    opacity:0;transform:translateY(28px);pointer-events:none;
+    transition:opacity .55s cubic-bezier(.4,0,.2,1),transform .55s cubic-bezier(.4,0,.2,1);
+    overflow-y:auto;
+  }
+  .slide.active{opacity:1;transform:translateY(0);pointer-events:all}
+
+  .progress-bar{position:fixed;top:0;left:0;height:3px;background:linear-gradient(90deg,var(--teal),var(--cyan));z-index:1000;transition:width .5s cubic-bezier(.4,0,.2,1)}
+  .nav-dots{position:fixed;right:16px;top:50%;transform:translateY(-50%);display:flex;flex-direction:column;gap:9px;z-index:1000}
+  .nav-dot{width:8px;height:8px;border-radius:50%;background:var(--text-muted);border:none;cursor:pointer;transition:all .25s;padding:0}
+  .nav-dot.active{background:var(--teal);box-shadow:0 0 10px var(--teal);transform:scale(1.35)}
+  .slide-counter{position:fixed;bottom:18px;right:18px;font-family:'Space Mono',monospace;font-size:12px;color:var(--text-muted);z-index:1000}
+  .nav-arrows{position:fixed;bottom:18px;left:18px;display:flex;gap:8px;z-index:1000}
+  .nav-arrow{width:34px;height:34px;border-radius:50%;border:1px solid var(--border);background:var(--surface);color:var(--text-dim);cursor:pointer;font-size:15px;display:flex;align-items:center;justify-content:center;transition:.2s}
+  .nav-arrow:hover{color:var(--teal);border-color:var(--teal)}
+
+  .kicker{font-family:'Space Mono',monospace;font-size:11px;letter-spacing:2.5px;text-transform:uppercase;color:var(--teal);margin-bottom:14px;display:flex;align-items:center;gap:10px}
+  .kicker::before{content:'';width:22px;height:1px;background:var(--teal)}
+  h1{font-family:'Playfair Display',Georgia,serif;font-weight:900;font-size:clamp(30px,4.2vw,50px);line-height:1.08;margin-bottom:8px;text-wrap:balance}
+  h1 .accent{color:var(--teal)}
+  .subtitle{font-size:15px;color:var(--text-dim);max-width:680px;margin-bottom:clamp(20px,3vw,34px);line-height:1.55}
+
+  .two-col{display:grid;grid-template-columns:1fr 1fr;gap:22px}
+  .three-col{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
+  @media (max-width:760px){.two-col,.three-col{grid-template-columns:1fr}}
+
+  .card{background:var(--surface);border:1px solid var(--border);border-radius:16px;padding:22px 24px;box-shadow:var(--shadow)}
+  .card-head{display:flex;align-items:center;gap:12px;margin-bottom:14px}
+  .card-icon{width:40px;height:40px;border-radius:11px;display:flex;align-items:center;justify-content:center;font-size:19px;flex-shrink:0}
+  .card h3{font-family:'DM Sans',sans-serif;font-weight:700;font-size:16px}
+  .card-sub{font-size:11px;color:var(--text-muted);font-family:'Space Mono',monospace;letter-spacing:.5px;text-transform:uppercase}
+
+  .item-row{display:flex;align-items:flex-start;gap:10px;padding:9px 0;border-top:1px solid var(--border)}
+  .item-row:first-of-type{border-top:none}
+  .item-row p{font-size:13.5px;color:var(--text-dim);line-height:1.5}
+  .item-row strong{color:var(--text);font-weight:600}
+
+  .tag{display:inline-flex;align-items:center;gap:5px;padding:3px 10px;border-radius:20px;font-size:10.5px;font-family:'Space Mono',monospace;letter-spacing:.5px;text-transform:uppercase;flex-shrink:0;white-space:nowrap}
+  .tag-done{background:rgba(0,180,148,0.14);color:var(--teal)}
+  .tag-progress{background:rgba(245,165,36,0.14);color:var(--amber)}
+  .tag-cyan{background:rgba(34,211,238,0.14);color:var(--cyan)}
+
+  .timeline{display:grid;grid-template-columns:repeat(5,1fr);gap:14px;margin-bottom:22px}
+  @media (max-width:760px){.timeline{grid-template-columns:1fr}}
+  .tl-col{position:relative;padding-top:20px}
+  .tl-col::before{content:'';position:absolute;top:6px;left:0;right:0;height:2px;background:var(--border)}
+  .tl-col::after{content:'';position:absolute;top:1px;left:0;width:11px;height:11px;border-radius:50%;background:var(--surface);border:2px solid var(--teal-bright)}
+  .tl-col.now::after{background:var(--teal-bright);box-shadow:0 0 0 4px rgba(0,212,170,.18)}
+  .tl-month{font-family:'Space Mono',monospace;font-size:11px;letter-spacing:1.5px;color:var(--text-muted);text-transform:uppercase;margin-bottom:6px}
+  .tl-col.now .tl-month{color:var(--teal-bright)}
+  .tl-title{font-size:13.5px;font-weight:700;margin-bottom:4px}
+  .tl-desc{font-size:12px;color:var(--text-dim);line-height:1.5}
+
+  .thread{background:var(--surface);border:1px solid var(--border);border-radius:14px;padding:16px 20px;display:flex;gap:14px;align-items:flex-start;box-shadow:var(--shadow)}
+  .thread + .thread{margin-top:12px}
+  .thread-icon{font-size:18px;flex-shrink:0;margin-top:1px}
+  .thread b{font-size:13.5px}
+  .thread p{font-size:12.5px;color:var(--text-dim);margin-top:3px;line-height:1.5}
+
+  .subgroup{margin-bottom:14px}
+  .subgroup:last-child{margin-bottom:0}
+  .subgroup-label{font-family:'Space Mono',monospace;font-size:10px;letter-spacing:1.5px;text-transform:uppercase;color:var(--text-muted);margin-bottom:8px;display:flex;align-items:center;gap:8px}
+  .subgroup-label::after{content:'';flex:1;height:1px;background:var(--border)}
+  .rm-item{display:flex;justify-content:space-between;align-items:flex-start;gap:10px;padding:7px 0}
+  .rm-item + .rm-item{border-top:1px solid var(--border)}
+  .rm-item p{font-size:13px;color:var(--text-dim);line-height:1.5}
+  .rm-item p strong{color:var(--text);font-weight:600}
+  .tag-period{flex-shrink:0;font-family:'Space Mono',monospace;font-size:10px;letter-spacing:.3px;color:var(--teal-bright);background:rgba(0,180,148,0.12);padding:3px 9px;border-radius:20px;white-space:nowrap;margin-top:1px}
+
+  table.budget{width:100%;border-collapse:collapse;background:var(--surface);border-radius:16px;overflow:hidden;box-shadow:var(--shadow);font-size:13px}
+  table.budget th{text-align:left;font-family:'Space Mono',monospace;font-size:10px;letter-spacing:1px;text-transform:uppercase;color:var(--text-muted);font-weight:400;padding:12px 14px;border-bottom:1px solid var(--border);background:var(--surface2)}
+  table.budget td{padding:11px 14px;border-bottom:1px solid var(--border);color:var(--text-dim)}
+  table.budget tr:last-child td{border-bottom:none}
+  table.budget td.num,table.budget th.num{text-align:right;font-variant-numeric:tabular-nums}
+  table.budget td.strong{color:var(--text);font-weight:600}
+  table.budget tr.total td{font-weight:700;color:var(--text);border-top:2px solid var(--border);background:var(--surface2)}
+  table.budget tr.total td.num{font-family:'Space Mono',monospace;color:var(--teal-bright);font-size:14.5px}
+  .tbl-wrap{overflow-x:auto;border-radius:16px}
+
+  .econ-row{display:grid;grid-template-columns:1.3fr 1fr;gap:22px;align-items:start}
+  @media (max-width:760px){.econ-row{grid-template-columns:1fr}}
+  .big-num{font-family:'Playfair Display',serif;font-size:clamp(38px,5vw,56px);font-weight:900;line-height:1;background:linear-gradient(135deg,var(--teal-bright),var(--cyan));-webkit-background-clip:text;-webkit-text-fill-color:transparent;display:inline-block}
+  .split-bar{height:12px;border-radius:7px;overflow:hidden;display:flex;margin:14px 0 10px;box-shadow:inset 0 0 0 1px var(--border)}
+  .split-seg{height:100%}
+  .legend{display:flex;gap:18px;flex-wrap:wrap;font-size:12px;color:var(--text-dim)}
+  .legend span{display:inline-flex;align-items:center;gap:6px}
+  .dot{width:8px;height:8px;border-radius:50%;display:inline-block}
+
+  .kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:16px}
+  @media (max-width:900px){.kpis{grid-template-columns:repeat(2,1fr)}}
+  .kpi{background:var(--surface);border:1px solid var(--border);border-radius:16px;padding:20px 22px;box-shadow:var(--shadow)}
+  .kpi .from{font-family:'Space Mono',monospace;font-size:12px;color:var(--text-muted);margin-bottom:4px}
+  .kpi .big-num{font-size:clamp(34px,4.4vw,50px)}
+  .kpi p{font-size:12.5px;color:var(--text-dim);margin-top:8px;line-height:1.45}
+  .radar-wrap{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:28px;align-items:center}
+  @media (max-width:900px){.radar-wrap{grid-template-columns:1fr}}
+  svg.radar{width:100%;max-height:68vh}
+  svg.radar .grid{fill:none;stroke:var(--border);stroke-width:1}
+  svg.radar .spoke{stroke:var(--border);stroke-width:1}
+  svg.radar .ring{font-family:'Space Mono',monospace;font-size:9.5px;fill:var(--text-muted)}
+  svg.radar .lab{font-family:'DM Sans',sans-serif;font-size:11.5px;fill:var(--text-dim)}
+  svg.radar .s-tgt{fill:none;stroke:var(--amber);stroke-width:2;stroke-dasharray:6 4}
+  svg.radar .s-25{fill:rgba(140,150,165,.18);stroke:#8c96a3;stroke-width:1.6}
+  svg.radar .s-26{fill:rgba(0,184,148,.16);stroke:var(--teal-bright);stroke-width:2.4}
+  svg.radar .d-26{fill:var(--teal-bright)}
+  .mx{background:var(--surface);border:1px solid var(--border);border-radius:16px;padding:14px 16px;box-shadow:var(--shadow);overflow-x:auto}
+  .mx-row{display:grid;grid-template-columns:minmax(190px,1.6fr) repeat(14,minmax(24px,1fr));gap:3px;margin-bottom:3px}
+  .mx-name{font-size:12px;color:var(--text-dim);display:flex;align-items:center;white-space:nowrap}
+  .mx-c{height:22px;border-radius:5px;display:flex;align-items:center;justify-content:center;font-family:'Space Mono',monospace;font-size:11px;color:var(--text-muted)}
+  .mx-head .mx-c{font-size:10px;height:20px;color:var(--text-dim)}
+  .b0{background:rgba(140,150,165,.15)} .b1{background:rgba(245,165,36,.14)} .b2{background:rgba(0,180,148,.13)} .b3{background:rgba(34,211,238,.14)}
+  .lv{border:1px solid var(--border)}
+  .lv.past{background:#008c6e;color:#fff;font-weight:700;border-color:transparent}
+  .lv.new{background:rgba(0,184,148,.30);color:var(--text);font-weight:700;border-color:transparent}
+  .lv.part{background:rgba(245,165,36,.25);color:var(--text)}
+  .lv.miss{box-shadow:inset 0 0 0 2px #e5484d;color:#e5484d;font-weight:700}
+  h1 + .two-col, h1 + .mx, h1 + .radar-wrap{margin-top:24px}
+  .note{font-size:12px;color:var(--text-muted);margin-top:12px;line-height:1.5}
+  .band-row{display:grid;grid-template-columns:110px 1fr;gap:12px;align-items:center;margin:10px 0}
+  .band-row .yr{font-family:'Space Mono',monospace;font-size:12px;color:var(--text-dim)}
+  .band-row .split-bar{margin:0;height:30px;border-radius:8px}
+  .split-seg{display:flex;align-items:center;justify-content:center;font-family:'Space Mono',monospace;font-size:11px;color:#1a1f2e;font-weight:700}
+  .prio{display:grid;grid-template-columns:120px 1fr 46px;gap:12px;align-items:center;margin:12px 0;font-size:13px;color:var(--text-dim)}
+  .prio .track{height:14px;border-radius:7px;background:var(--surface2);overflow:hidden;display:flex}
+  .prio .ok{background:var(--teal-bright)} .prio .ko{background:#e5484d}
+  .prio .n{font-family:'Space Mono',monospace;font-size:12px;text-align:right;color:var(--text)}
+  .caveat{margin-top:18px;padding:12px 16px;border-radius:12px;border:1px dashed var(--amber);color:var(--text-dim);font-size:12.5px;line-height:1.5}
+  .caveat a{color:var(--teal)}
+</style>
+</head>
+<body>
+
+<div class="progress-bar" id="progressBar"></div>
+<div class="nav-dots" id="navDots"></div>
+<div class="slide-counter" id="slideCounter">01 / 07</div>
+<div class="nav-arrows">
+  <button class="nav-arrow" id="prevBtn" aria-label="Slide precedente">←</button>
+  <button class="nav-arrow" id="nextBtn" aria-label="Slide successiva">→</button>
+</div>
+
+<div class="deck" id="deck">
+
+  <section class="slide active">
+    <div class="kicker">Centro di Competenza QA · Testing Assessment</div>
+    <h1>Eravamo qui, abbiamo fatto questo, <span class="accent">ora siamo qua</span></h1>
+    <p class="subtitle">Rivalutazione a dicembre 2026 dell'assessment Alten del 29 settembre 2025, con lo stesso modello: 20 aree chiave TPI, livelli A–D su una scala 0–13.</p>
+    <div class="kpis">
+      <div class="kpi"><div class="from">2025 → 2026</div><div class="big-num">4 → 18</div><p>aree chiave su 20 con almeno il livello A</p></div>
+      <div class="kpi"><div class="from">2025 → 2026</div><div class="big-num">16 → 2</div><p>aree ancora in fascia Ad Hoc</p></div>
+      <div class="kpi"><div class="from">obiettivi Alten</div><div class="big-num">14 / 19</div><p>obiettivi TO-BE raggiunti o superati</p></div>
+      <div class="kpi"><div class="from">maturità complessiva</div><div class="big-num" style="font-size:clamp(26px,3vw,36px)">Controlled</div><p>da Ad Hoc: 15 aree su 20 ora in fascia Controlled</p></div>
+    </div>
+    <div class="caveat">Stima basata su evidenze documentali (Confluence QDP, Jira PQ, QA Hub), non ancora validata con il team. I livelli che si reggono solo su processi in bozza sono contati come parziali.</div>
+  </section>
+
+  <section class="slide">
+    <div class="kicker">Settembre 2025 · Eravamo qui</div>
+    <h1>Un testing <span class="accent">Ad Hoc</span>, in mano allo sviluppo</h1>
+    <p class="subtitle">Alten rilevava 16 aree su 20 sotto il livello A. Solo quattro avevano un livello: Estimation and Planning (B), Pervasiveness, Defect Management e Low-level Testing (A).</p>
+    <div class="two-col">
+      <div class="card"><div class="card-head"><div class="card-icon" style="background:rgba(229,72,77,.12)">🔍</div><div><h3>Cosa mancava</h3><div class="card-sub">Rilievi Alten</div></div></div>
+        <div class="item-row"><p><strong>Nessun team di test</strong>: lo sviluppatore era anche il tester</p></div>
+        <div class="item-row"><p><strong>Nessun test management</strong>: casi di test non documentati, nessuna tracciabilità</p></div>
+        <div class="item-row"><p><strong>Nessuna metrica né reporting</strong> su avanzamento e difetti</p></div>
+        <div class="item-row"><p><strong>Nessun quality gate</strong>: rilascio basato sulla percezione della qualità</p></div>
+      </div>
+      <div class="card"><div class="card-head"><div class="card-icon" style="background:rgba(245,165,36,.14)">🎯</div><div><h3>Top 5 gap indicati</h3><div class="card-sub">Priorità Alten</div></div></div>
+        <div class="item-row"><span class="tag tag-progress">1</span><p><strong>Test Strategy</strong></p></div>
+        <div class="item-row"><span class="tag tag-progress">2</span><p><strong>Test Design</strong></p></div>
+        <div class="item-row"><span class="tag tag-progress">3</span><p><strong>Defect Management</strong></p></div>
+        <div class="item-row"><span class="tag tag-progress">4</span><p><strong>Metriche</strong></p></div>
+        <div class="item-row"><span class="tag tag-progress">5</span><p><strong>Reporting</strong></p></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="slide">
+    <div class="kicker">Maturità per area · scala 0–13</div>
+    <h1>Il profilo si è <span class="accent">allargato</span> su quasi tutte le aree</h1>
+    <div class="radar-wrap">
+      <svg viewBox="0 0 640 640" class="radar" role="img" aria-label="Radar della maturità TPI per area: settembre 2025, dicembre 2026 e obiettivo Alten">
+<polygon points="320.0,229.6 347.9,234.0 373.1,246.9 393.1,266.9 406.0,292.1 410.4,320.0 406.0,347.9 393.1,373.1 373.1,393.1 347.9,406.0 320.0,410.4 292.1,406.0 266.9,393.1 246.9,373.1 234.0,347.9 229.6,320.0 234.0,292.1 246.9,266.9 266.9,246.9 292.1,234.0" class="grid"/>
+<text x="324.0" y="226.6" class="ring">5 · Controlled</text>
+<polygon points="320.0,139.2 375.9,148.1 426.3,173.8 466.2,213.7 491.9,264.1 500.8,320.0 491.9,375.9 466.2,426.3 426.3,466.2 375.9,491.9 320.0,500.8 264.1,491.9 213.7,466.2 173.8,426.3 148.1,375.9 139.2,320.0 148.1,264.1 173.8,213.7 213.7,173.8 264.1,148.1" class="grid"/>
+<text x="324.0" y="136.2" class="ring">10 · Efficient</text>
+<polygon points="320.0,85.0 392.6,96.5 458.1,129.9 510.1,181.9 543.5,247.4 555.0,320.0 543.5,392.6 510.1,458.1 458.1,510.1 392.6,543.5 320.0,555.0 247.4,543.5 181.9,510.1 129.9,458.1 96.5,392.6 85.0,320.0 96.5,247.4 129.9,181.9 181.9,129.9 247.4,96.5" class="grid"/>
+<text x="324.0" y="82.0" class="ring">13 · Optimizing</text>
+<line x1="320.0" y1="320.0" x2="320.0" y2="85.0" class="spoke"/>
+<text x="320.0" y="49.2" text-anchor="middle" class="lab">Strategy</text>
+<line x1="320.0" y1="320.0" x2="392.6" y2="96.5" class="spoke"/>
+<text x="404.9" y="62.7" text-anchor="start" class="lab">Lifecycle</text>
+<line x1="320.0" y1="320.0" x2="458.1" y2="129.9" class="spoke"/>
+<text x="481.5" y="101.7" text-anchor="start" class="lab">Pervasiveness</text>
+<line x1="320.0" y1="320.0" x2="510.1" y2="181.9" class="spoke"/>
+<text x="542.3" y="162.5" text-anchor="start" class="lab">Estimation</text>
+<line x1="320.0" y1="320.0" x2="543.5" y2="247.4" class="spoke"/>
+<text x="581.3" y="239.1" text-anchor="start" class="lab">Specification</text>
+<line x1="320.0" y1="320.0" x2="555.0" y2="320.0" class="spoke"/>
+<text x="594.8" y="324.0" text-anchor="start" class="lab">Static tech.</text>
+<line x1="320.0" y1="320.0" x2="543.5" y2="392.6" class="spoke"/>
+<text x="581.3" y="408.9" text-anchor="start" class="lab">Metrics</text>
+<line x1="320.0" y1="320.0" x2="510.1" y2="458.1" class="spoke"/>
+<text x="542.3" y="485.5" text-anchor="start" class="lab">Tools</text>
+<line x1="320.0" y1="320.0" x2="458.1" y2="510.1" class="spoke"/>
+<text x="481.5" y="546.3" text-anchor="start" class="lab">Environment</text>
+<line x1="320.0" y1="320.0" x2="392.6" y2="543.5" class="spoke"/>
+<text x="404.9" y="585.3" text-anchor="start" class="lab">Office</text>
+<line x1="320.0" y1="320.0" x2="320.0" y2="555.0" class="spoke"/>
+<text x="320.0" y="598.8" text-anchor="middle" class="lab">Commitment</text>
+<line x1="320.0" y1="320.0" x2="247.4" y2="543.5" class="spoke"/>
+<text x="235.1" y="585.3" text-anchor="end" class="lab">Functions</text>
+<line x1="320.0" y1="320.0" x2="181.9" y2="510.1" class="spoke"/>
+<text x="158.5" y="546.3" text-anchor="end" class="lab">Methodology</text>
+<line x1="320.0" y1="320.0" x2="129.9" y2="458.1" class="spoke"/>
+<text x="97.7" y="485.5" text-anchor="end" class="lab">Communication</text>
+<line x1="320.0" y1="320.0" x2="96.5" y2="392.6" class="spoke"/>
+<text x="58.7" y="408.9" text-anchor="end" class="lab">Reporting</text>
+<line x1="320.0" y1="320.0" x2="85.0" y2="320.0" class="spoke"/>
+<text x="45.2" y="324.0" text-anchor="end" class="lab">Defect Mgmt</text>
+<line x1="320.0" y1="320.0" x2="96.5" y2="247.4" class="spoke"/>
+<text x="58.7" y="239.1" text-anchor="end" class="lab">Testware</text>
+<line x1="320.0" y1="320.0" x2="129.9" y2="181.9" class="spoke"/>
+<text x="97.7" y="162.5" text-anchor="end" class="lab">Process Mgmt</text>
+<line x1="320.0" y1="320.0" x2="181.9" y2="129.9" class="spoke"/>
+<text x="158.5" y="101.7" text-anchor="end" class="lab">Evaluation</text>
+<line x1="320.0" y1="320.0" x2="247.4" y2="96.5" class="spoke"/>
+<text x="235.1" y="62.7" text-anchor="end" class="lab">Low-level</text>
+<polygon points="320.0,301.9 325.6,302.8 426.3,173.8 466.2,213.7 337.2,314.4 392.3,320.0 406.0,347.9 378.5,362.5 351.9,363.9 336.8,371.6 320.0,338.1 303.2,371.6 277.5,378.5 290.8,341.3 302.8,325.6 229.6,320.0 285.6,308.8 305.4,309.4 256.2,232.3 286.5,216.8" class="s-tgt"/>
+<polygon points="320.0,315.5 321.4,315.7 341.3,290.8 466.2,213.7 324.3,318.6 324.5,320.0 324.3,321.4 323.7,322.7 322.7,323.7 321.4,324.3 320.0,324.5 318.6,324.3 317.3,323.7 316.3,322.7 315.7,321.4 301.9,320.0 315.7,318.6 316.3,317.3 317.3,316.3 297.7,251.2" class="s-25"/>
+<polygon points="320.0,301.9 325.6,302.8 383.8,232.3 466.2,213.7 337.2,314.4 392.3,320.0 406.0,347.9 422.4,394.4 322.7,323.7 336.8,371.6 320.0,410.4 303.2,371.6 277.5,378.5 261.5,362.5 251.2,342.3 301.9,320.0 285.6,308.8 276.1,288.1 317.3,316.3 297.7,251.2" class="s-26"/>
+<circle cx="320.0" cy="301.9" r="3.2" class="d-26"/>
+<circle cx="325.6" cy="302.8" r="3.2" class="d-26"/>
+<circle cx="383.8" cy="232.3" r="3.2" class="d-26"/>
+<circle cx="466.2" cy="213.7" r="3.2" class="d-26"/>
+<circle cx="337.2" cy="314.4" r="3.2" class="d-26"/>
+<circle cx="392.3" cy="320.0" r="3.2" class="d-26"/>
+<circle cx="406.0" cy="347.9" r="3.2" class="d-26"/>
+<circle cx="422.4" cy="394.4" r="3.2" class="d-26"/>
+<circle cx="322.7" cy="323.7" r="3.2" class="d-26"/>
+<circle cx="336.8" cy="371.6" r="3.2" class="d-26"/>
+<circle cx="320.0" cy="410.4" r="3.2" class="d-26"/>
+<circle cx="303.2" cy="371.6" r="3.2" class="d-26"/>
+<circle cx="277.5" cy="378.5" r="3.2" class="d-26"/>
+<circle cx="261.5" cy="362.5" r="3.2" class="d-26"/>
+<circle cx="251.2" cy="342.3" r="3.2" class="d-26"/>
+<circle cx="301.9" cy="320.0" r="3.2" class="d-26"/>
+<circle cx="285.6" cy="308.8" r="3.2" class="d-26"/>
+<circle cx="276.1" cy="288.1" r="3.2" class="d-26"/>
+<circle cx="317.3" cy="316.3" r="3.2" class="d-26"/>
+<circle cx="297.7" cy="251.2" r="3.2" class="d-26"/>
+</svg>
+      <div>
+        <div class="legend" style="flex-direction:column;gap:10px;font-size:13px">
+          <span><span class="dot" style="background:#8c96a3"></span>Settembre 2025 (Alten)</span>
+          <span><span class="dot" style="background:var(--teal-bright)"></span>Dicembre 2026 (stima)</span>
+          <span><span class="dot" style="background:var(--amber)"></span>Obiettivo TO-BE Alten (tratteggio)</span>
+        </div>
+        <div class="card" style="margin-top:18px">
+          <div class="item-row"><p><strong>Oltre l'obiettivo</strong>: Test Tools, Commitment, Communication, Reporting e Test Process Management sono già al livello B.</p></div>
+          <div class="item-row"><p><strong>Ancora sotto</strong>: Defect Management, Evaluation, Test Environment, Pervasiveness e Low-level Testing.</p></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="slide">
+    <div class="kicker">Matrice TPI · stesso formato Alten</div>
+    <h1>La matrice di maturità, <span class="accent">dicembre 2026</span></h1>
+    <div class="mx"><div class="mx-row mx-head"><div class="mx-name"></div><div class="mx-c b0">0</div><div class="mx-c b1">1</div><div class="mx-c b1">2</div><div class="mx-c b1">3</div><div class="mx-c b1">4</div><div class="mx-c b1">5</div><div class="mx-c b2">6</div><div class="mx-c b2">7</div><div class="mx-c b2">8</div><div class="mx-c b2">9</div><div class="mx-c b2">10</div><div class="mx-c b3">11</div><div class="mx-c b3">12</div><div class="mx-c b3">13</div></div><div class="mx-row"><div class="mx-name">1. Test Strategy</div><div class="mx-c"></div><div class="mx-c lv new">A</div><div class="mx-c"></div><div class="mx-c"></div><div class="mx-c"></div><div class="mx-c"></div><div class="mx-c lv">B</div><div class="mx-c"></div><div class="mx-c"></div><div class="mx-c"></div><div class="mx-c lv">C</div><div class="mx-c"></div><div class="mx-c lv">D</div><div class="mx-c"></div></div><div class="mx-row"><div class="mx-name">2. Lifecycle Model</div><div class="mx-c"></div><div class="mx-c lv new">A</div><div class="mx-c"></div><div class="mx-c"></div><div class="mx-c lv">B</div><div class="mx-c"></div><div class="mx-c"></div><div class="mx-c"></div><div class="mx-c"></div><div class="mx-c"></div><div class="mx-c"></div><div class="mx-c"></div><div class="mx-c"></div><div class="mx-c"></div></div><div class="mx-row"><div class="mx-name">3. Pervasiveness</div><div class="mx-c"></div><div class="mx-c"></div><div class="mx-c lv past">A</div><div class="mx-c"></div><div class="mx-c"></div><div class="mx-c"></div><div class="mx-c lv new">B</div><div class="mx-c"></div><div class="mx-c"></div><div class="mx-c"></div><div class="mx-c lv miss">C</div><div class="mx-c"></div><div class="mx-c lv">D</div><div class="mx-c"></div></div><div class="mx-row"><div class="mx-name">4. Estimation and Planning</div><div class="mx-c"></div><div class="mx-c"></div><div class="mx-c"></div><div class="mx-c lv past">A</div><div class="mx-c"></div><div class="mx-c"></div><div class="mx-c"></div><div class="mx-c"></div><div class="mx-c"></div><div class="mx-c"></div><div class="mx-c lv past">B</div><div class="mx-c"></div><div class="mx-c"></div><div class="mx-c"></div></div><div class="mx-row"><div class="mx-name">5. Test Specification Techniques</div><div class="mx-c"></div><div class="mx-c lv new">A</div><div class="mx-c"></div><div class="mx-c lv">B</div><div class="mx-c"></div><div class="mx-c"></div><div class="mx-c"></div><div class="mx-c"></div><div class="mx-c"></div><div class="mx-c"></div><div class="mx-c"></div><div class="mx-c"></div><div class="mx-c"></div><div class="mx-c"></div></div><div class="mx-row"><div class="mx-name">6. Static Test Techniques</div><div class="mx-c"></div><div class="mx-c"></div><div class="mx-c"></div><div class="mx-c"></div><div class="mx-c lv new">A</div><div class="mx-c"></div><div class="mx-c lv">B</div><div class="mx-c"></div><div class="mx-c"></div><div class="mx-c"></div><div class="mx-c"></div><div class="mx-c"></div><div class="mx-c"></div><div class="mx-c"></div></div><div class="mx-row"><div class="mx-name">7. Metrics</div><div class="mx-c"></div><div class="mx-c"></div><div class="mx-c"></div><div class="mx-c"></div><div class="mx-c"></div><div class="mx-c lv new">A</div><div class="mx-c"></div><div class="mx-c"></div><div class="mx-c lv">B</div><div class="mx-c"></div><div class="mx-c"></div><div class="mx-c lv">C</div><div class="mx-c"></div><div class="mx-c lv">D</div></div><div class="mx-row"><div class="mx-name">8. Test Tools</div><div class="mx-c"></div><div class="mx-c"></div><div class="mx-c"></div><div class="mx-c"></div><div class="mx-c lv new">A</div><div class="mx-c"></div><div class="mx-c"></div><div class="mx-c lv new">B</div><div class="mx-c"></div><div class="mx-c"></div><div class="mx-c"></div><div class="mx-c lv">C</div><div class="mx-c"></div><div class="mx-c"></div></div><div class="mx-row"><div class="mx-name">9. Test Environment</div><div class="mx-c"></div><div class="mx-c"></div><div class="mx-c"></div><div class="mx-c lv part miss">A*</div><div class="mx-c"></div><div class="mx-c"></div><div class="mx-c"></div><div class="mx-c lv">B</div><div class="mx-c"></div><div class="mx-c"></div><div class="mx-c"></div><div class="mx-c"></div><div class="mx-c"></div><div class="mx-c lv">C</div></div><div class="mx-row"><div class="mx-name">10. Office Environment</div><div class="mx-c"></div><div class="mx-c"></div><div class="mx-c"></div><div class="mx-c lv new">A</div><div class="mx-c"></div><div class="mx-c"></div><div class="mx-c"></div><div class="mx-c"></div><div class="mx-c"></div><div class="mx-c"></div><div class="mx-c"></div><div class="mx-c"></div><div class="mx-c"></div><div class="mx-c"></div></div><div class="mx-row"><div class="mx-name">11. Commitment and Motivation</div><div class="mx-c"></div><div class="mx-c lv new">A</div><div class="mx-c"></div><div class="mx-c"></div><div class="mx-c"></div><div class="mx-c lv new">B</div><div class="mx-c"></div><div class="mx-c"></div><div class="mx-c"></div><div class="mx-c"></div><div class="mx-c"></div><div class="mx-c lv">C</div><div class="mx-c"></div><div class="mx-c"></div></div><div class="mx-row"><div class="mx-name">12. Test Functions and Training</div><div class="mx-c"></div><div class="mx-c"></div><div class="mx-c"></div><div class="mx-c lv new">A</div><div class="mx-c"></div><div class="mx-c"></div><div class="mx-c lv">B</div><div class="mx-c"></div><div class="mx-c"></div><div class="mx-c lv">C</div><div class="mx-c"></div><div class="mx-c"></div><div class="mx-c"></div><div class="mx-c"></div></div><div class="mx-row"><div class="mx-name">13. Scope of Methodology</div><div class="mx-c"></div><div class="mx-c"></div><div class="mx-c"></div><div class="mx-c"></div><div class="mx-c lv new">A</div><div class="mx-c"></div><div class="mx-c"></div><div class="mx-c"></div><div class="mx-c"></div><div class="mx-c"></div><div class="mx-c lv">B</div><div class="mx-c"></div><div class="mx-c"></div><div class="mx-c lv">C</div></div><div class="mx-row"><div class="mx-name">14. Communication</div><div class="mx-c"></div><div class="mx-c"></div><div class="mx-c lv new">A</div><div class="mx-c"></div><div class="mx-c lv new">B</div><div class="mx-c"></div><div class="mx-c"></div><div class="mx-c"></div><div class="mx-c"></div><div class="mx-c"></div><div class="mx-c"></div><div class="mx-c lv">C</div><div class="mx-c"></div><div class="mx-c"></div></div><div class="mx-row"><div class="mx-name">15. Reporting</div><div class="mx-c"></div><div class="mx-c lv new">A</div><div class="mx-c"></div><div class="mx-c"></div><div class="mx-c lv new">B</div><div class="mx-c"></div><div class="mx-c lv">C</div><div class="mx-c"></div><div class="mx-c"></div><div class="mx-c"></div><div class="mx-c"></div><div class="mx-c lv">D</div><div class="mx-c"></div><div class="mx-c"></div></div><div class="mx-row"><div class="mx-name">16. Defect Management</div><div class="mx-c"></div><div class="mx-c lv past">A</div><div class="mx-c"></div><div class="mx-c"></div><div class="mx-c"></div><div class="mx-c lv part miss">B*</div><div class="mx-c"></div><div class="mx-c lv">C</div><div class="mx-c"></div><div class="mx-c"></div><div class="mx-c"></div><div class="mx-c"></div><div class="mx-c"></div><div class="mx-c"></div></div><div class="mx-row"><div class="mx-name">17. Testware Management</div><div class="mx-c"></div><div class="mx-c"></div><div class="mx-c lv new">A</div><div class="mx-c"></div><div class="mx-c"></div><div class="mx-c lv part">B*</div><div class="mx-c"></div><div class="mx-c"></div><div class="mx-c"></div><div class="mx-c lv">C</div><div class="mx-c"></div><div class="mx-c"></div><div class="mx-c"></div><div class="mx-c lv">D</div></div><div class="mx-row"><div class="mx-name">18. Test Process Management</div><div class="mx-c"></div><div class="mx-c lv new">A</div><div class="mx-c"></div><div class="mx-c lv new">B</div><div class="mx-c"></div><div class="mx-c"></div><div class="mx-c"></div><div class="mx-c"></div><div class="mx-c"></div><div class="mx-c"></div><div class="mx-c"></div><div class="mx-c lv">C</div><div class="mx-c"></div><div class="mx-c"></div></div><div class="mx-row"><div class="mx-name">19. Evaluation</div><div class="mx-c"></div><div class="mx-c"></div><div class="mx-c"></div><div class="mx-c"></div><div class="mx-c"></div><div class="mx-c"></div><div class="mx-c lv part miss">A*</div><div class="mx-c"></div><div class="mx-c"></div><div class="mx-c lv">B</div><div class="mx-c"></div><div class="mx-c"></div><div class="mx-c"></div><div class="mx-c"></div></div><div class="mx-row"><div class="mx-name">20. Low-level Testing</div><div class="mx-c"></div><div class="mx-c"></div><div class="mx-c"></div><div class="mx-c"></div><div class="mx-c lv past">A</div><div class="mx-c"></div><div class="mx-c lv miss">B</div><div class="mx-c"></div><div class="mx-c lv">C</div><div class="mx-c"></div><div class="mx-c"></div><div class="mx-c"></div><div class="mx-c"></div><div class="mx-c"></div></div></div>
+    <div class="legend" style="margin-top:12px">
+      <span><span class="dot" style="background:#008c6e"></span>Già raggiunto nel 2025</span>
+      <span><span class="dot" style="background:rgba(0,184,148,.45)"></span>Raggiunto tra 2025 e 2026</span>
+      <span><span class="dot" style="background:rgba(245,165,36,.55)"></span>Parziale (*), non conteggiato</span>
+      <span><span class="dot" style="background:transparent;box-shadow:inset 0 0 0 2px #e5484d"></span>Obiettivo Alten non ancora raggiunto</span>
+    </div>
+  </section>
+
+  <section class="slide">
+    <div class="kicker">2025 → 2026 · Abbiamo fatto questo</div>
+    <h1>Quattro leve hanno <span class="accent">spostato il livello</span></h1>
+    <div class="two-col">
+      <div class="card"><div class="card-head"><div class="card-icon" style="background:rgba(0,180,148,0.14)">👥</div><div><h3>Centro di Competenza QA</h3><div class="card-sub">Organizzazione</div></div></div>
+        <div class="item-row"><span class="tag tag-done">Fatto</span><p><strong>Team dedicato di 8 persone</strong> con ruoli, RACI, processo e modello operativo con 29 attività codificate</p></div></div>
+      <div class="card"><div class="card-head"><div class="card-icon" style="background:rgba(34,211,238,0.14)">⚙️</div><div><h3>Automazione gestita</h3><div class="card-sub">TAS e NRT</div></div></div>
+        <div class="item-row"><span class="tag tag-done">Fatto</span><p><strong>NRT ogni giorno</strong> su Checkout, FDR3 e WISP, con 312 analisi run documentate; TAS richiamabile dalle pipeline</p></div></div>
+      <div class="card"><div class="card-head"><div class="card-icon" style="background:rgba(34,211,238,0.14)">📊</div><div><h3>QA Hub</h3><div class="card-sub">Test management</div></div></div>
+        <div class="item-row"><span class="tag tag-cyan">Live</span><p><strong>Esiti per scenario, flakiness, status page</strong> versioni-test su 53 applicazioni, al posto di Xray</p></div></div>
+      <div class="card"><div class="card-head"><div class="card-icon" style="background:rgba(245,165,36,0.14)">🚦</div><div><h3>Quality Gate e Test Lifecycle</h3><div class="card-sub">Governance del rilascio</div></div></div>
+        <div class="item-row"><span class="tag tag-progress">In corso</span><p><strong>Gate GO/NO-GO sulle RGP</strong>: un giro di prova a novembre; gate TAS bloccante già attivo su FdR</p></div></div>
+    </div>
+  </section>
+
+  <section class="slide">
+    <div class="kicker">Ora siamo qua</div>
+    <h1>Da Ad Hoc a <span class="accent">Controlled</span></h1>
+    <div class="two-col">
+      <div class="card">
+        <div class="card-sub" style="margin-bottom:10px">Aree per fascia di maturità (su 20)</div>
+        <div class="band-row"><div class="yr">Set 2025</div><div class="split-bar"><div class="split-seg" style="width:80%;background:#c9ced8">16</div><div class="split-seg" style="width:15%;background:#f6c96b">3</div><div class="split-seg" style="width:5%;background:#5fd3b4"></div></div></div>
+        <div class="band-row"><div class="yr">Dic 2026</div><div class="split-bar"><div class="split-seg" style="width:10%;background:#c9ced8">2</div><div class="split-seg" style="width:75%;background:#f6c96b">15</div><div class="split-seg" style="width:15%;background:#5fd3b4">3</div></div></div>
+        <div class="legend" style="margin-top:12px">
+          <span><span class="dot" style="background:#c9ced8"></span>Ad Hoc</span>
+          <span><span class="dot" style="background:#f6c96b"></span>Controlled</span>
+          <span><span class="dot" style="background:#5fd3b4"></span>Efficient</span>
+          <span><span class="dot" style="background:#7fd8ea"></span>Optimizing</span>
+        </div>
+      </div>
+      <div class="card">
+        <div class="card-sub" style="margin-bottom:10px">Obiettivi TO-BE Alten per priorità</div>
+        <div class="prio"><span>Subito</span><div class="track"><div class="ok" style="width:75%"></div><div class="ko" style="width:25%"></div></div><span class="n">6/8</span></div>
+        <div class="prio"><span>Lungo termine</span><div class="track"><div class="ok" style="width:80%"></div><div class="ko" style="width:20%"></div></div><span class="n">4/5</span></div>
+        <div class="prio"><span>Posticipato</span><div class="track"><div class="ok" style="width:66.7%"></div><div class="ko" style="width:33.3%"></div></div><span class="n">4/6</span></div>
+        <p class="note">Mancano due obiettivi "subito": Defect Management (B) ed Evaluation (A).</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="slide">
+    <div class="kicker">2027 · Prossimi passi</div>
+    <h1>Portare a regime <span class="accent">ciò che c'è già</span></h1>
+    <p class="subtitle">Le prime tre azioni chiudono i due obiettivi "subito" di Alten ancora aperti.</p>
+    <div class="card">
+      <div class="item-row"><span class="tag tag-progress">1</span><p><strong>Quality Gate operativo</strong> su tutte le RGP con suite TAS, con controlli su copertura e scenari saltati. Chiude Evaluation A.</p></div>
+      <div class="item-row"><span class="tag tag-progress">2</span><p><strong>Defect Management completo</strong>: severità condivisa con lo sviluppo, root cause, versione di fix, trend mensile. Porta Defect Management a B.</p></div>
+      <div class="item-row"><span class="tag tag-progress">3</span><p><strong>GO/NO-GO obbligatorio</strong> nelle analisi run, con review del Lead per le run di promozione.</p></div>
+      <div class="item-row"><span class="tag tag-cyan">4</span><p><strong>Test Lifecycle in esercizio</strong> e migrazione di Checkout, CUP, WISP e FdR. Porta Testware Management a B.</p></div>
+      <div class="item-row"><span class="tag tag-cyan">5</span><p><strong>Un owner per UAT</strong> e deploy serializzati nelle finestre di test. Chiude Test Environment A.</p></div>
+    </div>
+    <div class="caveat">Dettaglio per area, evidenze e fonti nella pagina Confluence <a href="https://pagopa.atlassian.net/wiki/spaces/QDP/pages/3517546707" target="_blank" rel="noopener">Testing Assessment — Rivalutazione dicembre 2026</a>. Prossima rivalutazione proposta tra sei mesi, con interviste come nel 2025.</div>
+  </section>
+
+</div>
+
+<script>
+(function(){
+  var slides = Array.prototype.slice.call(document.querySelectorAll('.slide'));
+  var dotsWrap = document.getElementById('navDots');
+  var counter = document.getElementById('slideCounter');
+  var bar = document.getElementById('progressBar');
+  var current = 0;
+
+  slides.forEach(function(_, i){
+    var d = document.createElement('button');
+    d.className = 'nav-dot' + (i === 0 ? ' active' : '');
+    d.setAttribute('aria-label', 'Vai alla slide ' + (i + 1));
+    d.addEventListener('click', function(){ go(i); });
+    dotsWrap.appendChild(d);
+  });
+  var dots = Array.prototype.slice.call(dotsWrap.children);
+
+  function pad(n){ return n < 10 ? '0' + n : '' + n; }
+
+  function go(i){
+    if (i < 0 || i >= slides.length || i === current) return;
+    slides[current].classList.remove('active');
+    dots[current].classList.remove('active');
+    current = i;
+    slides[current].classList.add('active');
+    dots[current].classList.add('active');
+    counter.textContent = pad(current + 1) + ' / ' + pad(slides.length);
+    bar.style.width = ((current + 1) / slides.length * 100) + '%';
+  }
+
+  document.getElementById('prevBtn').addEventListener('click', function(){ go(current - 1); });
+  document.getElementById('nextBtn').addEventListener('click', function(){ go(current + 1); });
+  document.addEventListener('keydown', function(e){
+    if (e.key === 'ArrowRight' || e.key === 'PageDown') go(current + 1);
+    if (e.key === 'ArrowLeft' || e.key === 'PageUp') go(current - 1);
+  });
+
+  counter.textContent = pad(1) + ' / ' + pad(slides.length);
+  bar.style.width = (1 / slides.length * 100) + '%';
+})();
+</script>
+</body>
+</html>
