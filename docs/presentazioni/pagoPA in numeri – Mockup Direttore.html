@@ -25,7 +25,7 @@
   --good: #0b8a3e; --good-soft: #e5f4ea;
   --warn: #b26b00; --warn-soft: #fdf1dc;
   --bad: #c62828;  --bad-soft: #fbe7e7;
-  --s1: #257de0; --s2: #f47230; --s3: #00b894; --s4: #f2a600;
+  --s1: #257de0; --s2: #f47230; --s3: #00b894; --s4: #f2a600; --s5: #8a94a6;
   --s-prev: #b4bac4;
   --grid: #eceff3;
   --shadow: 0 1px 0 rgba(15,20,30,.04), 0 2px 8px rgba(15,20,30,.05);
@@ -40,7 +40,7 @@
     --text: #eceef2; --text-dim: #a2a8b3; --text-muted: #6f7582;
     --accent: #5aa2f0; --accent-soft: #16283f; --accent-fg: #0d0f13;
     --good: #3fbf6a; --good-soft: #13291b; --warn: #e0a440; --warn-soft: #2e2412; --bad: #ef6b6b; --bad-soft: #321718;
-    --s1: #338ced; --s2: #e76624; --s3: #00a888; --s4: #d28e05; --s-prev: #4a505c;
+    --s1: #338ced; --s2: #e76624; --s3: #00a888; --s4: #d28e05; --s5: #7b8496; --s-prev: #4a505c;
     --grid: #20252d; --shadow: 0 1px 0 rgba(0,0,0,.4);
     color-scheme: dark;
   }
@@ -51,7 +51,7 @@
   --text: #eceef2; --text-dim: #a2a8b3; --text-muted: #6f7582;
   --accent: #5aa2f0; --accent-soft: #16283f; --accent-fg: #0d0f13;
   --good: #3fbf6a; --good-soft: #13291b; --warn: #e0a440; --warn-soft: #2e2412; --bad: #ef6b6b; --bad-soft: #321718;
-  --s1: #338ced; --s2: #e76624; --s3: #00a888; --s4: #d28e05; --s-prev: #4a505c;
+  --s1: #338ced; --s2: #e76624; --s3: #00a888; --s4: #d28e05; --s5: #7b8496; --s-prev: #4a505c;
   --grid: #20252d; --shadow: 0 1px 0 rgba(0,0,0,.4);
   color-scheme: dark;
 }
@@ -289,7 +289,7 @@ tbody tr.click:hover td { background: var(--hover); }
             <button type="button" data-p="trim" aria-pressed="false">Ultimi 3 mesi</button>
             <button type="button" data-p="ytd" aria-pressed="false">Anno a oggi</button>
           </div>
-          <label class="sr" for="tipo" hidden>Tipologia ente</label>
+          <!-- <label class="sr" for="tipo" hidden>Tipologia ente</label> 
           <select class="sel" id="tipo" aria-label="Tipologia ente">
             <option value="tutti">Tutti gli enti</option>
             <option value="comuni">Comuni</option>
@@ -297,7 +297,7 @@ tbody tr.click:hover td { background: var(--hover); }
             <option value="stato">Amministrazioni centrali</option>
             <option value="scuole">Scuole</option>
             <option value="altri">Altri enti</option>
-          </select>
+          </select>-->
         </div>
       </div>
     </header>
@@ -332,7 +332,7 @@ const TP_SUCC = {IO: 96.1, Checkout: 93.2, 'Canale PSP': 95.4, 'Portale EC': 90.
 const MET = [ {k:'Carte', c:'--s1', sh:.46, succ:93.1}, {k:'Conto / bonifico', c:'--s2', sh:.31, succ:96.4},
               {k:'Wallet e APM', c:'--s3', sh:.13, succ:95.0}, {k:'Sportello e contanti', c:'--s4', sh:.10, succ:98.7} ];
 const ERR = [ {k:'Abbandono utente', sh:.38}, {k:'Autorizzazione negata', sh:.24}, {k:'Avviso già pagato', sh:.14},
-              {k:'Timeout PSP', sh:.12}, {k:'Errore tecnico EC', sh:.08}, {k:'Altro', sh:.04} ];
+              {k:'Timeout PSP', sh:.12}, {k:'Errore tecnico EC', sh:.08}, {k:'Non valorizzato', sh:.04} ];
 
 const TIPI = { tutti:{n:'Tutti gli enti', f:1, ds:0}, comuni:{n:'Comuni', f:.36, ds:-.3}, regioni:{n:'Regioni e sanità', f:.19, ds:.2},
                stato:{n:'Amministrazioni centrali', f:.29, ds:.4}, scuole:{n:'Scuole', f:.06, ds:-.6}, altri:{n:'Altri enti', f:.10, ds:-.1} };
@@ -362,16 +362,33 @@ const PSP = [
   {n:'Credito Levante', t:'Banca', sh:.10}, {n:'Nexo Pagamenti', t:'Istituto di pagamento', sh:.09}, {n:'Banca Tirrenica', t:'Banca', sh:.08},
   {n:'PayVia', t:'IMEL', sh:.07}, {n:'Cassa Adriatica', t:'Banca', sh:.06}, {n:'Banca Popolare del Mincio', t:'Banca', sh:.05}, {n:'Delta Pay', t:'Istituto di pagamento', sh:.04},
 ];
-const QI = [ {k:'Disponibilità', s:99.5, dir:1, u:'%'}, {k:'Tempo risposta', s:3.0, dir:-1, u:'s'}, {k:'Esiti positivi', s:95.0, dir:1, u:'%'},
-             {k:'Ricevute nei tempi', s:99.0, dir:1, u:'%'}, {k:'Rendicont. puntuale', s:98.0, dir:1, u:'%'} ];
+const QI = [
+  {k:'Late FdR', full:'Late FdR', s:99.5, dir:1, u:'%'},
+  {k:'Missing FdR', full:'Not Reported / Not Received FdR', s:3.0, dir:-1, u:'s'},
+  {k:'Wrong Payment Nr.', full:'Wrong Payment Number FdR', s:95.0, dir:1, u:'%'},
+  {k:'Wrong Amount FdR', full:'Wrong Amount FdR', s:99.0, dir:1, u:'%'},
+  {k:'Time Notify Payment', full:'Time pspNotifyPayment', s:98.0, dir:1, u:'%'},
+  {k:'Time Send Outcome', full:'Time Notify sendPaymentOutcome', s:98.0, dir:1, u:'%'},
+  {k:'Late Send Outcome', full:'Late sendPaymentOutcome', s:98.0, dir:1, u:'%'},
+  {k:'Diff. Activate / Outcome', full:'Difference Activate - sendPaymentOutcome', s:98.0, dir:1, u:'%'}
+];
 const QI_VAL = [
-  [99.96,1.4,96.8,99.7,99.4],[99.91,1.9,97.9,99.5,98.9],[99.82,2.2,95.6,99.2,98.4],[99.95,1.6,96.2,99.6,99.1],[99.41,3.4,94.1,98.6,97.2],
-  [99.88,2.1,95.9,99.3,98.6],[99.73,2.6,95.2,98.8,98.1],[99.93,1.8,96.4,99.4,99.0],[99.62,2.9,94.6,99.1,97.6],[99.21,3.8,93.4,97.9,96.8] ];
+  [99.9, 1.2, 98.5, 99.6, 99.1, 98.9, 99.2, 99.4], // Banca Aurora
+  [99.7, 1.8, 97.2, 99.4, 98.8, 98.5, 98.9, 99.0], // Rete Sportelli Nord
+  [99.6, 2.1, 96.8, 99.1, 98.4, 98.2, 98.6, 98.7], // Moneta Digitale IMEL
+  [99.8, 1.5, 98.0, 99.5, 99.0, 98.8, 99.1, 99.2], // Credito Levante
+  [99.1, 3.4, 94.2, 98.5, 97.4, 97.1, 97.8, 97.5], // Nexo Pagamenti
+  [99.7, 2.0, 97.5, 99.3, 98.6, 98.4, 98.7, 98.9], // Banca Tirrenica
+  [99.5, 2.6, 96.1, 99.0, 98.1, 98.0, 98.3, 98.2], // PayVia
+  [99.8, 1.7, 97.9, 99.4, 98.9, 98.7, 99.0, 99.1], // Cassa Adriatica
+  [99.5, 2.8, 95.8, 99.1, 97.9, 97.8, 98.1, 98.0], // Banca Popolare del Mincio
+  [98.9, 3.8, 93.8, 98.2, 96.9, 96.5, 97.0, 96.8]  // Delta Pay
+];
 
 const QTR = [ {q:'T4 2025', fat:112.4, dop:.82, inc:1.12, eur:24.1}, {q:'T1 2026', fat:109.6, dop:.71, inc:.98, eur:22.9},
               {q:'T2 2026', fat:118.3, dop:.58, inc:.86, eur:25.4}, {q:'T3 2026', fat:115.9, dop:.47, inc:.74, eur:24.8} ];
 
-const POS_ORIG = [ {k:'GPD', c:'--s1', sh:.61}, {k:'ACA', c:'--s2', sh:.17}, {k:'WISP (legacy)', c:'--s3', sh:.08}, {k:'Gestione propria EC', c:'--s4', sh:.14} ];
+const POS_ORIG = [ {k:'GPD', c:'--s1', sh:.61}, {k:'ACA', c:'--s2', sh:.17}, {k:'WISP (legacy)', c:'--s3', sh:.08}, {k:'Altro', c:'--s5', sh:.14} ];
 const POS_OPEN = [58.2,59.1,61.0,63.4,62.0,61.3,60.8,61.9,62.7,63.0,63.8,64.1,64.6]; // milioni aperte (stock)
 const POS_PAID_M = [23.9,25.0,27.6,26.1,23.0,24.8,23.6,25.7,27.2,25.9,19.1,23.6,25.2]; // milioni pagate nel mese
 const POS_NEW_M  = [25.1,25.9,29.5,28.5,21.6,24.1,23.1,26.8,28.0,26.2,19.9,23.9,25.7];
@@ -475,7 +492,7 @@ function stackChart(el, {labels, series, fmtV, h=240, hl, yfmt}) {
 
 function hbars(items, {fmtV, color='--s1', click, sub}) {
   const mx = Math.max(...items.map(d => d.v));
-  return `<div class="hbars">` + items.map((d,i) => `<button type="button" class="hbar" ${click?`data-ente="${d.id}"`:''} data-tip="${esc(`<b>${d.n}</b><div class=row><span>Valore</span><span>${fmtV(d.v)}</span></div>${d.extra||''}`)}">
+  return `<div class="hbars">` + items.map((d,i) => `<button type="button" class="hbar" ${click?`data-ente="${d.id}" data-ente-view="${click}"`:''} data-tip="${esc(`<b>${d.n}</b><div class=row><span>Valore</span><span>${fmtV(d.v)}</span></div>${d.extra||''}`)}">
       <span class="rk">${String(i+1).padStart(2,'0')}</span>
       <span class="nm">${esc(d.n)}${sub?`<small>${esc(sub(d))}</small>`:''}</span>
       <span class="track"><span class="fill" style="display:block;width:${(d.v/mx*100).toFixed(1)}%;background:var(${color})"></span></span>
@@ -514,7 +531,8 @@ PAGES.panoramica = () => {
   const t = trxStats(), p = posStats(), q = qiStats(), ii = idx();
   const lastQ = QTR[3]; const anom = lastQ.dop + lastQ.inc;
   const top = entiF().map(e => ({ id:e.id, n:e.n, v: e.trx*e.tk/1e6 * pmul(), t:e.t })).sort((a,b)=>b.v-a.v).slice(0,10);
-  const tpParts = TP.map(d => ({ k:d.k, c:d.c, v: ii.reduce((a,i)=>a+d.share[i]*TRX[i],0)/sum(TRX,ii) }));
+  const NV = .02; /* quota “non valorizzato” (touchpoint / metodo non registrato) */
+  const tpParts = [...TP.map(d => ({ k:d.k, c:d.c, v: (ii.reduce((a,i)=>a+d.share[i]*TRX[i],0)/sum(TRX,ii))*(1-NV) })), {k:'Non valorizzato', c:'--s5', v:NV}];
   return `
   <div class="page-h"><div class="eyebrow">Vista direzione · ${periodLabel()} · ${TIPI[S.tipo].n}</div>
     <h1>Come sta andando la piattaforma</h1>
@@ -537,24 +555,24 @@ PAGES.panoramica = () => {
       <div class="signals">
         <a class="signal" href="#qualita-psp"><span class="bar" style="background:var(--bad)"></span><div><b>${PSP.length - q.conf} PSP sotto soglia QI</b><span>Delta Pay e Nexo Pagamenti mancano disponibilità e tempi di risposta.</span></div></a>
         <a class="signal" href="#posizioni"><span class="bar" style="background:var(--warn)"></span><div><b>${mln(SCAD[4].v*tf())} posizioni in scadenza a fine anno</b><span>Picco nella settimana 29 dic – 4 gen: tributi e bollo auto.</span></div></a>
-        <a class="signal" href="#fatturazione"><span class="bar" style="background:var(--good)"></span><div><b>Anomalie di fatturazione in calo da 4 trimestri</b><span>Doppie e incomplete scese da 1,94% a ${pct(anom,2)}.</span></div></a>
+        <a class="signal" href="#fatturazione"><span class="bar" style="background:var(--good)"></span><div><b>Anomalie di fatturazione in calo da 4 trimestri</b><span>Duplicate e incomplete scese da 1,94% a ${pct(anom,2)}.</span></div></a>
         <a class="signal" href="#transazioni"><span class="bar" style="background:var(--accent)"></span><div><b>IO sale al ${pct(TP[0].share[12]*100)} delle transazioni</b><span>+4,5 punti in un anno, a scapito dei portali degli enti.</span></div></a>
       </div></section>
   </div>
 
   <div class="grid g-2">
     <section class="card"><div class="card-h"><h2>Top 10 enti per transato</h2><span class="sub">${periodLabel()} · clic per il dettaglio dell’ente</span></div>
-      ${top.length ? hbars(top, {fmtV: mld, click:true, sub: d => TIPI[d.t].n}) : '<p class="foot-note">Nessun ente per questa tipologia.</p>'}
+      ${top.length ? hbars(top, {fmtV: mld, click:'panoramica', sub: d => TIPI[d.t].n}) : '<p class="foot-note">Nessun ente per questa tipologia.</p>'}
       ${srcLine('drill-across F_TRANSAZIONE × DIM_ENTE')}</section>
     <section class="card"><div class="card-h"><h2>Da dove pagano i cittadini</h2><span class="sub">quota di transazioni per touchpoint</span></div>
       <div class="mixrows">
         <div class="mixrow"><div class="lab"><span>${periodLabel()}</span><span>${mln(t.n)}</span></div>${stack100(tpParts)}</div>
-        <div class="mixrow"><div class="lab"><span>stesso periodo 2025</span><span></span></div>${stack100(TP.map(d=>({k:d.k,c:d.c,v:d.share[0] - (d.k==='IO'?.035:d.k==='Portale EC'?-.012:d.k==='Checkout'?-.008:0) + (d.k==='Canale PSP'?.015:0)})))}</div>
-        ${legend(TP)}
+        <div class="mixrow"><div class="lab"><span>stesso periodo 2025</span><span></span></div>${stack100([...TP.map(d=>({k:d.k,c:d.c,v:(d.share[0] - (d.k==='IO'?.035:d.k==='Portale EC'?-.012:d.k==='Checkout'?-.008:0) + (d.k==='Canale PSP'?.015:0))*(1-NV)})), {k:'Non valorizzato', c:'--s5', v:NV}])}</div>
+        ${legend([...TP, {k:'Non valorizzato', c:'--s5'}])}
       </div>
       <div style="height:18px"></div>
       <div class="card-h"><h2>Come pagano</h2><span class="sub">famiglia di metodo</span></div>
-      <div class="mixrows">${stack100(MET.map(m=>({k:m.k,c:m.c,v:m.sh})))}${legend(MET.map(m=>({k:m.k,c:m.c})))}</div>
+      <div class="mixrows">${stack100([...MET.map(m=>({k:m.k,c:m.c,v:m.sh*(1-NV)})), {k:'Non valorizzato', c:'--s5', v:NV}])}${legend([...MET.map(m=>({k:m.k,c:m.c})), {k:'Non valorizzato', c:'--s5'}])}</div>
       ${srcLine('F_TRANSAZIONE × DIM_TOUCHPOINT, DIM_FAMIGLIA_METODO')}</section>
   </div>`;
 };
@@ -568,7 +586,8 @@ function kpi(label, val, foot, route, spark) {
 
 PAGES.transazioni = () => {
   const t = trxStats(), ii = idx();
-  const pspRows = PSP.map((p,i) => ({...p, n: t.n*p.sh, succ: QI_VAL[i][2] + ds()*.3 })).sort((a,b)=>b.n-a.n);
+  const pspRows = PSP.map((p,i) => ({...p, trx: t.n*p.sh, succ: QI_VAL[i][2] + ds()*.3 })).sort((a,b)=>b.trx-a.trx);
+  const NV = .02;
   return `
   <div class="page-h"><div class="eyebrow">Fatto F_TRANSAZIONE · ${periodLabel()} · ${TIPI[S.tipo].n}</div>
     <h1>Transazioni</h1><p>Ogni tentativo di pagamento concluso, positivo o negativo. Lette per touchpoint, metodo, esito e PSP, come chiede la lavagna.</p></div>
@@ -584,20 +603,22 @@ PAGES.transazioni = () => {
   <div class="grid g-2e">
     <section class="card"><div class="card-h"><h2>Per touchpoint</h2><span class="sub">volume</span></div>
       <div class="tbl-wrap"><table><thead><tr><th>Touchpoint</th><th class="n">Transazioni</th><th class="n">Quota</th></tr></thead><tbody>
-      ${TP.map(d => { const sh = ii.reduce((a,i)=>a+d.share[i]*TRX[i],0)/sum(TRX,ii); 
+      ${TP.map(d => { const sh = (ii.reduce((a,i)=>a+d.share[i]*TRX[i],0)/sum(TRX,ii))*(1-NV); 
         return `<tr><td><span class="legend"><span><i style="background:var(${d.c})"></i>${d.k}</span></span></td><td class="n">${mln(t.n*sh)}</td><td class="n">${pct(sh*100)}</td></tr>`; }).join('')}
+      <tr><td><span class="legend"><span><i style="background:var(--s5)"></i>Non valorizzato</span></span></td><td class="n">${mln(t.n*NV)}</td><td class="n">${pct(NV*100)}</td></tr>
       </tbody></table></div>${srcLine('DIM_TOUCHPOINT ← gec:touchpoints')}</section>
     <section class="card"><div class="card-h"><h2>Per metodo di pagamento</h2><span class="sub">famiglia di metodo</span></div>
-      <div class="tbl-wrap"><table><thead><tr><th>Famiglia</th><th class="n">Transazioni</th><th class="n">Transato</th></thead><tbody>
-      ${MET.map(m => `<tr><td><span class="legend"><span><i style="background:var(${m.c})"></i>${m.k}</span></span></td><td class="n">${mln(t.n*m.sh)}</td><td class="n">${mld(t.e*m.sh*(m.k==='Sportello e contanti'?.7:m.k==='Conto / bonifico'?1.25:1))}</td></tr>`).join('')}
+      <div class="tbl-wrap"><table><thead><tr><th>Famiglia</th><th class="n">Transazioni</th><th class="n">Transato</th></tr></thead><tbody>
+      ${MET.map(m => `<tr><td><span class="legend"><span><i style="background:var(${m.c})"></i>${m.k}</span></span></td><td class="n">${mln(t.n*m.sh*(1-NV))}</td><td class="n">${mld(t.e*m.sh*(1-NV)*(m.k==='Sportello e contanti'?.7:m.k==='Conto / bonifico'?1.25:1))}</td></tr>`).join('')}
+      <tr><td><span class="legend"><span><i style="background:var(--s5)"></i>Non valorizzato</span></span></td><td class="n">${mln(t.n*NV)}</td><td class="n">${mld(t.e*NV)}</td></tr>
       </tbody></table></div>${srcLine('DIM_METODO_PAGAMENTO ← gec:paymenttypes')}</section>
   </div>
   <div class="grid g-2e">
     <section class="card"><div class="card-h"><h2>Perché falliscono</h2><span class="sub">categorie di errore sulle negative</span></div>
       ${hbars(ERR.map(e=>({n:e.k, v:t.neg*e.sh})), {fmtV: mln, color:'--s2'})}${srcLine('DIM_ESITO → categoria errore')}</section>
     <section class="card"><div class="card-h"><h2>PSP per volume</h2><span class="sub">primi 10 · nomi di fantasia</span></div>
-      <div class="tbl-wrap"><table><thead><tr><th>PSP</th><th>Tipologia</th><th class="n">Transazioni</th><th class="n">Successo</th></tr></thead><tbody>
-      ${pspRows.map(r => `<tr><td>${r.n}</td><td style="color:var(--text-dim)">${r.t}</td><td class="n">${mln(r.n)}</td><td class="n"><span class="pill ${r.succ>=95?'good':r.succ>=94?'warn':'bad'}">${pct(r.succ)}</span></td></tr>`).join('')}
+      <div class="tbl-wrap"><table><thead><tr><th>PSP</th><th class="n">Transazioni</th><th class="n">Successo</th></tr></thead><tbody>
+      ${pspRows.map(r => `<tr><td>${r.n}</td><td class="n">${mln(r.trx)}</td><td class="n"><span class="pill ${r.succ>=95?'good':r.succ>=94?'warn':'bad'}">${pct(r.succ)}</span></td></tr>`).join('')}
       </tbody></table></div>${srcLine('DIM_PSP → tipologia PSP')}</section>
   </div>`;
 };
@@ -606,7 +627,6 @@ PAGES.transazioni.after = () => {
   stackChart($('#c-posneg'), { labels: MONTHS, fmtV: v => fmt(v,1)+' mln', hl: ii.length===13?null:undefined,
     series: [ {name:'Positive', c:'--s1', values: TRX.map(v=>v*tf())}, {name:'Negative', c:'--s2', values: NEG.map(v=>v*tf())} ] });
 };
-
 PAGES.posizioni = () => {
   const p = posStats();
   const top = entiF().map(e => ({ id:e.id, n:e.n, v:e.pos/1000, t:e.t, extra:`<div class=row><span>Pagate</span><span>${pct(e.pag)}</span></div>` })).sort((a,b)=>b.v-a.v).slice(0,10);
@@ -622,8 +642,8 @@ PAGES.posizioni = () => {
   <div class="grid g-2e">
     <section class="card"><div class="card-h"><h2>Pagate e non pagate</h2><span class="sub">posizioni con scadenza nel periodo</span></div>
       <div class="mixrows">
-        <div class="mixrow"><div class="lab"><span>Macro-stato</span><span>${pct(p.rate)} pagate</span></div>${stack100([{k:'Pagata',c:'--s3',v:p.rate/100},{k:'Non pagata, scaduta',c:'--s2',v:(100-p.rate)*.62/100},{k:'Annullata',c:'--s4',v:(100-p.rate)*.38/100}])}
-        ${legend([{k:'Pagata',c:'--s3'},{k:'Non pagata, scaduta',c:'--s2'},{k:'Annullata',c:'--s4'}])}</div>
+        <div class="mixrow"><div class="lab"><span>Macro-stato</span><span>${pct(p.rate)} pagate</span></div>${stack100([{k:'Pagata',c:'--s3',v:p.rate/100},{k:'Non pagata, scaduta',c:'--s2',v:(100-p.rate)*.55/100},{k:'Annullata',c:'--s4',v:(100-p.rate)*.33/100},{k:'Altro',c:'--s5',v:(100-p.rate)*.12/100}])}
+        ${legend([{k:'Pagata',c:'--s3'},{k:'Non pagata, scaduta',c:'--s2'},{k:'Annullata',c:'--s4'},{k:'Altro',c:'--s5'}])}</div>
         <div class="mixrow"><div class="lab"><span>Sistema di gestione</span><span>GPD ${pct(POS_ORIG[0].sh*100,0)} · ACA ${pct(POS_ORIG[1].sh*100,0)}</span></div>${stack100(POS_ORIG.map(o=>({k:o.k,c:o.c,v:o.sh,extra:`<div class=row><span>Posizioni</span><span>${mln(p.open*o.sh)}</span></div>`})))}
         ${legend(POS_ORIG)}</div>
       </div>${srcLine('DIM_STATO_POSIZIONE, DIM_ORIGINE_POSIZIONE ← gpd:payment-position')}</section>
@@ -635,7 +655,7 @@ PAGES.posizioni = () => {
     <div style="gap:24px"><div class="chart" id="c-flow"></div>
     </section>
   <section class="card"><div class="card-h"><h2>Top 10 enti per posizioni aperte</h2><span class="sub">clic per il dettaglio dell’ente</span></div>
-    ${top.length ? hbars(top.map(d=>({...d, v:d.v*1000})), {fmtV: v=>mln(v/1000), color:'--s2', click:true, sub:d=>TIPI[d.t].n}) : '<p class="foot-note">Nessun ente per questa tipologia.</p>'}
+    ${top.length ? hbars(top.map(d=>({...d, v:d.v*1000})), {fmtV: v=>mln(v/1000), color:'--s2', click:'posizioni', sub:d=>TIPI[d.t].n}) : '<p class="foot-note">Nessun ente per questa tipologia.</p>'}
     ${srcLine('F_POSIZIONE_DEBITORIA × DIM_ENTE')}</section>`;
 };
 PAGES.posizioni.after = () => {
@@ -650,27 +670,27 @@ PAGES.fatturazione = () => {
   const byPsp = PSP.map((p,i) => ({...p, fat: q.fat*p.sh*f, dop: q.dop*(0.5+i*0.13), inc: q.inc*(0.6+((i*7)%5)*0.18)})).map(r=>({...r, a:r.dop+r.inc})).sort((a,b)=>b.a-a.a);
   return `
   <div class="page-h"><div class="eyebrow">Fatto F_FATTURAZIONE · trimestre di competenza · ${TIPI[S.tipo].n}</div>
-    <h1>Fatturazione</h1><p>Le transazioni che entrano nel perimetro di fatturazione, trimestre per trimestre, con i warning della lavagna: transazioni doppie e incomplete e il loro controvalore.</p></div>
+    <h1>Fatturazione</h1><p>Le transazioni che entrano nel perimetro di fatturazione, trimestre per trimestre, con i warning della lavagna: transazioni duplicate e incomplete e il loro controvalore.</p></div>
   <div class="grid g-kpi">
     ${kpi('Transazioni fatturabili · T3 2026', mln(q.fat*f), delta((q.fat/QTR[2].fat-1)*100, false, '% t/t'), 'fatturazione', '')}
     ${kpi('Controvalore corretto', mld(q.eur*f*(1-anom/100)), `<span>transazioni valide</span>`, 'fatturazione', '')}
-    ${kpi('Transazioni doppie', pct(q.dop,2), delta(q.dop-QTR[2].dop, true, ' pt t/t', 2), 'fatturazione', '')}
+    ${kpi('Transazioni duplicate', pct(q.dop,2), delta(q.dop-QTR[2].dop, true, ' pt t/t', 2), 'fatturazione', '')}
     ${kpi('Transazioni incomplete', pct(q.inc,2), delta(q.inc-QTR[2].inc, true, ' pt t/t', 2), 'fatturazione', '')}
   </div>
   <div class="grid g-2">
     <section class="card"><div class="card-h"><h2>Trend trimestrale</h2><span class="sub">milioni di transazioni fatturabili, per qualità del record</span>
-      <div class="right">${legend([{k:'Corrette',c:'--s1'},{k:'Doppie',c:'--s2'},{k:'Incomplete',c:'--s4'}])}</div></div>
-      <div class="chart" id="c-qtr"></div><div class="foot-note">Doppie e incomplete ingrandite ×6 per renderle visibili; i valori nel tooltip sono quelli ingranditi.</div>${srcLine('AGG_FATTURAZIONE_TRIMESTRE × DIM_QUALITA_RECORD ← biz:gold:invoicing-payments')}</section>
+      <div class="right">${legend([{k:'Corrette',c:'--s1'},{k:'Duplicate',c:'--s2'},{k:'Incomplete',c:'--s4'}])}</div></div>
+      <div class="chart" id="c-qtr"></div><div class="foot-note">Duplicate e incomplete ingrandite ×6 per renderle visibili; i valori nel tooltip sono quelli ingranditi.</div>${srcLine('AGG_FATTURAZIONE_TRIMESTRE × DIM_QUALITA_RECORD ← biz:gold:invoicing-payments')}</section>
     <section class="card"><div class="card-h"><h2>Semaforo qualità</h2><span class="sub">T3 2026</span></div>
       <div class="traffic"><div class="lamp" style="background:var(--${lamp[0]}-soft);color:var(--${lamp[0]})">${lamp[0]==='good'?'✓':'!'}</div>
         <div><b>${lamp[1]}</b><div style="color:var(--text-dim);font-size:13px">${lamp[2]}. Anomalie totali ${pct(anom,2)}.</div></div></div>
       <div style="height:16px"></div>
       <div class="card" style="box-shadow:none;background:var(--subtle)"><div class="kpi"><span class="label">Controvalore esposto (“danno”)</span><span class="val">${fmt(danno,0)}<small>mln €</small></span>
-      <span class="foot">Valore dei record doppi o incompleti. <b style="color:var(--warn);font-weight:500">Definizione da confermare.</b></span></div></div>
+      <span class="foot">Valore dei record duplicati o incompleti. <b style="color:var(--warn);font-weight:500">Definizione da confermare.</b></span></div></div>
       <p class="foot-note">Il controllo dei doppioni usa le regole del DQF del Hub, dominio BIZ.</p></section>
   </div>
   <section class="card"><div class="card-h"><h2>Anomalie per PSP</h2><span class="sub">T3 2026 · ordinati per incidenza</span></div>
-    <div class="tbl-wrap"><table><thead><tr><th>PSP</th><th class="n">Fatturabili</th><th class="n">Doppie</th><th class="n">Incomplete</th><th class="n">Totale anomalie</th></tr></thead><tbody>
+    <div class="tbl-wrap"><table><thead><tr><th>PSP</th><th class="n">Fatturabili</th><th class="n">Duplicate</th><th class="n">Incomplete</th><th class="n">Totale anomalie</th></tr></thead><tbody>
     ${byPsp.map(r => `<tr><td>${r.n}</td><td class="n">${mln(r.fat)}</td><td class="n">${pct(r.dop,2)}</td><td class="n">${pct(r.inc,2)}</td><td class="n"><span class="pill ${r.a<1.5?'good':r.a<2.5?'warn':'bad'}">${pct(r.a,2)}</span></td></tr>`).join('')}
     </tbody></table></div>${srcLine('F_FATTURAZIONE × DIM_PSP')}</section>`;
 };
@@ -678,7 +698,7 @@ PAGES.fatturazione.after = () => {
   const f = tf();
   stackChart($('#c-qtr'), { labels: QTR.map(d=>d.q), fmtV: v=>fmt(v,1)+' mln', h:240, series: [
     {name:'Corrette', c:'--s1', values: QTR.map(d=>d.fat*(1-(d.dop+d.inc)/100)*f)},
-    {name:'Doppie', c:'--s2', values: QTR.map(d=>d.fat*d.dop/100*f*6)},
+    {name:'Duplicate', c:'--s2', values: QTR.map(d=>d.fat*d.dop/100*f*6)},
     {name:'Incomplete', c:'--s4', values: QTR.map(d=>d.fat*d.inc/100*f*6)} ] });
 };
 
@@ -689,10 +709,13 @@ PAGES['qualita-psp'] = () => {
   <div class="page-h"><div class="eyebrow">Fatto F_KPI_PSP · ottobre 2026 · fonte QI</div>
     <h1>Qualità dei PSP</h1><p>I KPI di Quality Improvement per ciascun PSP, confrontati con la soglia. Verde: rispettata con margine. Giallo: rispettata di poco. Rosso: mancata. I nomi dei PSP sono di fantasia.</p></div>
   <div class="grid g-kpi">
-    ${kpi('PSP conformi su tutti i KPI', `${q.conf}<small>/ ${PSP.length}</small>`, delta(1, false, ' vs set', 0), 'qualita-psp', '')}
-    ${kpi('Disponibilità media pesata', pct(99.81,2), `<span>soglia 99,50%</span>`, 'qualita-psp', '')}
-    ${kpi('Tempo di risposta medio', fmt(2.1,1)+' s', `<span>soglia 3,0 s</span>`, 'qualita-psp', '')}
-    ${kpi('KPI mancati nel mese', String(q.rows.reduce((a,r)=>a+QI.length-r.nOk,0)), `<span>su ${PSP.length*QI.length} misure</span>`, 'qualita-psp', '')}
+    ${/*
+  kpi('Disponibilità media pesata', pct(99.81,2), `<span>soglia 99,50%</span>`, 'qualita-psp', '')
+  kpi('Tempo di risposta medio', fmt(2.1,1)+' s', `<span>soglia 3,0 s</span>`, 'qualita-psp', '')
+  kpi('KPI mancati nel mese', String(q.rows.reduce((a,r)=>a+QI.length-r.nOk,0)), `<span>su ${PSP.length*QI.length} misure</span>`, 'qualita-psp', '')
+  */ ''}
+  ${kpi('PSP conformi su tutti i KPI', `${q.conf}<small>/ ${PSP.length}</small>`, delta(1, false, ' vs set', 0), 'qualita-psp', '')}
+
   </div>
   <section class="card"><div class="card-h"><h2>Matrice PSP × KPI</h2><span class="sub">valore del mese; soglia nell’intestazione</span>
     <div class="right">${legend([{k:'Con margine',c:'--good'},{k:'Al limite',c:'--warn'},{k:'Sotto soglia',c:'--bad'}])}</div></div>
@@ -703,16 +726,20 @@ PAGES['qualita-psp'] = () => {
     </div></div>${srcLine('AGG_KPI_PSP_MESE ← observability:psp-kpi-gold')}</section>
   <div class="grid g-2e">
     <section class="card"><div class="card-h"><h2>I 5 PSP da seguire</h2><span class="sub">meno KPI rispettati</span></div>
-      <div class="tbl-wrap"><table><thead><tr><th>PSP</th><th>Tipologia</th><th class="n">KPI rispettati</th></tr></thead><tbody>
-      ${worst.map(r=>`<tr><td>${r.n}</td><td style="color:var(--text-dim)">${r.t}</td><td class="n"><span class="pill ${r.nOk===QI.length?'good':r.nOk>=3?'warn':'bad'}">${r.nOk} / ${QI.length}</span></td></tr>`).join('')}
+      <div class="tbl-wrap"><table><thead><tr><th>PSP</th><th class="n">KPI rispettati</th></tr></thead><tbody>
+      ${worst.map(r=>`<tr><td>${r.n}</td><td class="n"><span class="pill ${r.nOk===QI.length?'good':r.nOk>=3?'warn':'bad'}">${r.nOk} / ${QI.length}</span></td></tr>`).join('')}
       </tbody></table></div></section>
-    <section class="card"><div class="card-h"><h2>Esiti positivi nel tempo</h2><span class="sub">media pesata sui volumi, %</span></div>
+   ${/*
+<section class="card"><div class="card-h"><h2>Esiti positivi nel tempo</h2><span class="sub">media pesata sui volumi, %</span></div>
       <div class="chart" id="c-qi"></div>${srcLine('F_KPI_PSP, media pesata su n_eventi')}</section>
+*/ ''}
   </div>`;
 };
 PAGES['qualita-psp'].after = () => {
-  lineChart($('#c-qi'), { labels: MONTHS, fmtV: v=>pct(v), yfmt: v=>fmt(v,0), h:200,
-    series:[{name:'Esiti positivi', c:'--s3', area:1, values: SUCC.map(v=>v+1.4)}] });
+  if ($('#c-qi')) {
+    lineChart($('#c-qi'), { labels: MONTHS, fmtV: v=>pct(v), yfmt: v=>fmt(v,0), h:200,
+      series:[{name:'Esiti positivi', c:'--s3', area:1, values: SUCC.map(v=>v+1.4)}] });
+  }
 };
 
 PAGES.rendicontazione = () => `
@@ -773,7 +800,7 @@ PAGES.modello = () => `
   </div>`;
 
 /* ───────────────────────── drawer ente (drill-across) ───────────────────────── */
-function openEnte(id) {
+function openEntePanoramica(id) {
   const e = ENTI.find(x => x.id === id); if (!e) return;
   const trend = SEAS.map((s,i) => e.trx*s*(1+i*0.011)/1000);
   const d = $('#drawer');
@@ -783,23 +810,38 @@ function openEnte(id) {
     <div class="mini">
       <div class="card kpi"><span class="label">Transato · ott 2026</span><span class="val">${mld(e.trx*e.tk/1e6)}</span><span class="foot">${mln(e.trx/1000)} di transazioni</span></div>
       <div class="card kpi"><span class="label">Ticket medio</span><span class="val">${fmt(e.tk,0)} €</span><span class="foot">media piattaforma 213 €</span></div>
-      <div class="card kpi"><span class="label">Posizioni aperte</span><span class="val">${mln(e.pos/1000)}</span><span class="foot">${mld(e.due/1000)} da incassare</span></div>
-      <div class="card kpi"><span class="label">Pagate entro scadenza</span><span class="val">${pct(e.pag)}</span><span class="foot"><span class="pill ${e.pag>=70?'good':e.pag>=55?'warn':'bad'}">${e.pag>=70?'sopra':e.pag>=55?'vicino alla':'sotto la'} media</span></span></div>
     </div>
     <section><div class="card-h"><h2>Transazioni per mese</h2><span class="sub">milioni</span></div><div class="chart" id="c-ente"></div></section>
-    <section><div class="card-h"><h2>Posizioni per sistema di gestione</h2></div>
-      ${stack100([{k:'GPD',c:'--s1',v:e.gpd*.85},{k:'ACA',c:'--s2',v:e.gpd*.15},{k:'Gestione propria EC',c:'--s4',v:1-e.gpd}])}
-      <div style="height:8px"></div>${legend([{k:'GPD',c:'--s1'},{k:'ACA',c:'--s2'},{k:'Gestione propria EC',c:'--s4'}])}</section>
     <div class="banner"><span class="pill accent">Fase 2</span><div><b>Rendicontazione dell’ente</b><span>Qui comparirebbero differenze incassi e flussi in ritardo per questo ente.</span></div></div>
     <p class="foot-note">Dati dimostrativi.</p>`;
   d.hidden = false; $('#scrim').hidden = false;
   lineChart($('#c-ente'), { labels: MONTHS, fmtV: v=>fmt(v,2)+' mln', yfmt: v=>fmt(v,1), h:180, series:[{name:'Transazioni', c:'--s1', area:1, values: trend}] });
   $('#xclose').focus();
 }
+function openEntePosizioni(id) {
+  const e = ENTI.find(x => x.id === id); if (!e) return;
+  const d = $('#drawer');
+  d.innerHTML = `
+    <div class="drawer-h"><div><div class="eyebrow">${TIPI[e.t].n} · ${esc(e.r)}</div><h2>${esc(e.n)}</h2><p>Posizioni debitorie dell’ente.</p></div>
+      <button type="button" class="xbtn" id="xclose" aria-label="Chiudi">✕</button></div>
+    <div class="mini">
+      <div class="card kpi"><span class="label">Pagate entro scadenza</span><span class="val">${pct(e.pag)}</span><span class="foot"><span class="pill ${e.pag>=70?'good':e.pag>=55?'warn':'bad'}">${e.pag>=70?'sopra':e.pag>=55?'vicino alla':'sotto la'} media</span></span></div>
+    </div>
+    <section><div class="card-h"><h2>Posizioni per sistema di gestione</h2></div>
+      ${stack100([{k:'GPD',c:'--s1',v:e.gpd*.85},{k:'ACA',c:'--s2',v:e.gpd*.15},{k:'WISP',c:'--s3',v:(1-e.gpd)*.4},{k:'Altro',c:'--s5',v:(1-e.gpd)*.6}])}
+      <div style="height:8px"></div>${legend([{k:'GPD',c:'--s1'},{k:'ACA',c:'--s2'},{k:'WISP',c:'--s3'},{k:'Altro',c:'--s5'}])}</section>
+    <p class="foot-note">Dati dimostrativi.</p>`;
+  d.hidden = false; $('#scrim').hidden = false;
+  $('#xclose').focus();
+}
 function closeEnte() { $('#drawer').hidden = true; $('#scrim').hidden = true; }
 $('#scrim').addEventListener('click', closeEnte);
 document.addEventListener('keydown', e => { if (e.key === 'Escape') closeEnte(); });
-document.addEventListener('click', e => { const b = e.target.closest('[data-ente]'); if (b) openEnte(b.dataset.ente); if (e.target.closest('#xclose')) closeEnte(); });
+document.addEventListener('click', e => {
+  const b = e.target.closest('[data-ente]');
+  if (b) (b.dataset.enteView === 'posizioni' ? openEntePosizioni : openEntePanoramica)(b.dataset.ente);
+  if (e.target.closest('#xclose')) closeEnte();
+});
 
 /* ───────────────────────── router ───────────────────────── */
 const TITLES = { panoramica:'Panoramica', transazioni:'Transazioni', posizioni:'Posizioni debitorie', fatturazione:'Fatturazione', 'qualita-psp':'Qualità PSP', rendicontazione:'Rendicontazione', modello:'Come funziona' };
@@ -811,9 +853,10 @@ function render(r) {
   $('#crumb').textContent = TITLES[S.route];
   document.querySelectorAll('#nav a').forEach(a => a.classList.toggle('active', a.dataset.r === S.route));
   document.querySelectorAll('#period button').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.p === S.period)));
-  $('#tipo').value = S.tipo;
+  //$('#tipo').value = S.tipo;
   const filt = !['modello','rendicontazione','qualita-psp','fatturazione'].includes(S.route);
-  $('#period').style.visibility = filt ? '' : 'hidden'; $('#tipo').style.visibility = filt ? '' : 'hidden';
+  $('#period').style.visibility = filt ? '' : 'hidden'; 
+  //$('#tipo').style.visibility = filt ? '' : 'hidden';
   hideTip();
 }
 // Navigazione interna senza seguire i link: funziona anche dentro visualizzatori che iniettano <base href> (es. Docs del QA Hub).
@@ -828,7 +871,7 @@ document.addEventListener('click', e => {
 });
 window.addEventListener('hashchange', () => { const r = hashRoute(); if (r && r !== S.route && PAGES[r]) { closeEnte(); render(r); window.scrollTo(0,0); } });
 $('#period').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; S.period = b.dataset.p; try { localStorage.setItem('pn-period', S.period); } catch(_) {} render(S.route); });
-$('#tipo').addEventListener('change', e => { S.tipo = e.target.value; try { localStorage.setItem('pn-tipo', S.tipo); } catch(_) {} render(S.route); });
+//$('#tipo').addEventListener('change', e => { S.tipo = e.target.value; try { localStorage.setItem('pn-tipo', S.tipo); } catch(_) {} render(S.route); });
 let rz; window.addEventListener('resize', () => { clearTimeout(rz); rz = setTimeout(() => { PAGES[S.route].after && PAGES[S.route].after(); }, 150); });
 matchMedia('(prefers-color-scheme: dark)').addEventListener?.('change', () => render(S.route));
 render();
