@@ -362,11 +362,28 @@ const PSP = [
   {n:'Credito Levante', t:'Banca', sh:.10}, {n:'Nexo Pagamenti', t:'Istituto di pagamento', sh:.09}, {n:'Banca Tirrenica', t:'Banca', sh:.08},
   {n:'PayVia', t:'IMEL', sh:.07}, {n:'Cassa Adriatica', t:'Banca', sh:.06}, {n:'Banca Popolare del Mincio', t:'Banca', sh:.05}, {n:'Delta Pay', t:'Istituto di pagamento', sh:.04},
 ];
-const QI = [ {k:'Disponibilità', s:99.5, dir:1, u:'%'}, {k:'Tempo risposta', s:3.0, dir:-1, u:'s'}, {k:'Esiti positivi', s:95.0, dir:1, u:'%'},
-             {k:'Ricevute nei tempi', s:99.0, dir:1, u:'%'}, {k:'Rendicont. puntuale', s:98.0, dir:1, u:'%'} ];
+const QI = [
+  {k:'Late FdR', full:'Late FdR', s:99.5, dir:1, u:'%'},
+  {k:'Missing FdR', full:'Not Reported / Not Received FdR', s:3.0, dir:-1, u:'s'},
+  {k:'Wrong Payment Nr.', full:'Wrong Payment Number FdR', s:95.0, dir:1, u:'%'},
+  {k:'Wrong Amount FdR', full:'Wrong Amount FdR', s:99.0, dir:1, u:'%'},
+  {k:'Time Notify Payment', full:'Time pspNotifyPayment', s:98.0, dir:1, u:'%'},
+  {k:'Time Send Outcome', full:'Time Notify sendPaymentOutcome', s:98.0, dir:1, u:'%'},
+  {k:'Late Send Outcome', full:'Late sendPaymentOutcome', s:98.0, dir:1, u:'%'},
+  {k:'Diff. Activate / Outcome', full:'Difference Activate - sendPaymentOutcome', s:98.0, dir:1, u:'%'}
+];
 const QI_VAL = [
-  [99.96,1.4,96.8,99.7,99.4],[99.91,1.9,97.9,99.5,98.9],[99.82,2.2,95.6,99.2,98.4],[99.95,1.6,96.2,99.6,99.1],[99.41,3.4,94.1,98.6,97.2],
-  [99.88,2.1,95.9,99.3,98.6],[99.73,2.6,95.2,98.8,98.1],[99.93,1.8,96.4,99.4,99.0],[99.62,2.9,94.6,99.1,97.6],[99.21,3.8,93.4,97.9,96.8] ];
+  [99.9, 1.2, 98.5, 99.6, 99.1, 98.9, 99.2, 99.4], // Banca Aurora
+  [99.7, 1.8, 97.2, 99.4, 98.8, 98.5, 98.9, 99.0], // Rete Sportelli Nord
+  [99.6, 2.1, 96.8, 99.1, 98.4, 98.2, 98.6, 98.7], // Moneta Digitale IMEL
+  [99.8, 1.5, 98.0, 99.5, 99.0, 98.8, 99.1, 99.2], // Credito Levante
+  [99.1, 3.4, 94.2, 98.5, 97.4, 97.1, 97.8, 97.5], // Nexo Pagamenti
+  [99.7, 2.0, 97.5, 99.3, 98.6, 98.4, 98.7, 98.9], // Banca Tirrenica
+  [99.5, 2.6, 96.1, 99.0, 98.1, 98.0, 98.3, 98.2], // PayVia
+  [99.8, 1.7, 97.9, 99.4, 98.9, 98.7, 99.0, 99.1], // Cassa Adriatica
+  [99.5, 2.8, 95.8, 99.1, 97.9, 97.8, 98.1, 98.0], // Banca Popolare del Mincio
+  [98.9, 3.8, 93.8, 98.2, 96.9, 96.5, 97.0, 96.8]  // Delta Pay
+];
 
 const QTR = [ {q:'T4 2025', fat:112.4, dop:.82, inc:1.12, eur:24.1}, {q:'T1 2026', fat:109.6, dop:.71, inc:.98, eur:22.9},
               {q:'T2 2026', fat:118.3, dop:.58, inc:.86, eur:25.4}, {q:'T3 2026', fat:115.9, dop:.47, inc:.74, eur:24.8} ];
@@ -689,10 +706,13 @@ PAGES['qualita-psp'] = () => {
   <div class="page-h"><div class="eyebrow">Fatto F_KPI_PSP · ottobre 2026 · fonte QI</div>
     <h1>Qualità dei PSP</h1><p>I KPI di Quality Improvement per ciascun PSP, confrontati con la soglia. Verde: rispettata con margine. Giallo: rispettata di poco. Rosso: mancata. I nomi dei PSP sono di fantasia.</p></div>
   <div class="grid g-kpi">
-    ${kpi('PSP conformi su tutti i KPI', `${q.conf}<small>/ ${PSP.length}</small>`, delta(1, false, ' vs set', 0), 'qualita-psp', '')}
-    ${kpi('Disponibilità media pesata', pct(99.81,2), `<span>soglia 99,50%</span>`, 'qualita-psp', '')}
-    ${kpi('Tempo di risposta medio', fmt(2.1,1)+' s', `<span>soglia 3,0 s</span>`, 'qualita-psp', '')}
-    ${kpi('KPI mancati nel mese', String(q.rows.reduce((a,r)=>a+QI.length-r.nOk,0)), `<span>su ${PSP.length*QI.length} misure</span>`, 'qualita-psp', '')}
+    ${/*
+  kpi('Disponibilità media pesata', pct(99.81,2), `<span>soglia 99,50%</span>`, 'qualita-psp', '')
+  kpi('Tempo di risposta medio', fmt(2.1,1)+' s', `<span>soglia 3,0 s</span>`, 'qualita-psp', '')
+  kpi('KPI mancati nel mese', String(q.rows.reduce((a,r)=>a+QI.length-r.nOk,0)), `<span>su ${PSP.length*QI.length} misure</span>`, 'qualita-psp', '')
+  */ ''}
+  ${kpi('PSP conformi su tutti i KPI', `${q.conf}<small>/ ${PSP.length}</small>`, delta(1, false, ' vs set', 0), 'qualita-psp', '')}
+
   </div>
   <section class="card"><div class="card-h"><h2>Matrice PSP × KPI</h2><span class="sub">valore del mese; soglia nell’intestazione</span>
     <div class="right">${legend([{k:'Con margine',c:'--good'},{k:'Al limite',c:'--warn'},{k:'Sotto soglia',c:'--bad'}])}</div></div>
@@ -703,16 +723,20 @@ PAGES['qualita-psp'] = () => {
     </div></div>${srcLine('AGG_KPI_PSP_MESE ← observability:psp-kpi-gold')}</section>
   <div class="grid g-2e">
     <section class="card"><div class="card-h"><h2>I 5 PSP da seguire</h2><span class="sub">meno KPI rispettati</span></div>
-      <div class="tbl-wrap"><table><thead><tr><th>PSP</th><th>Tipologia</th><th class="n">KPI rispettati</th></tr></thead><tbody>
-      ${worst.map(r=>`<tr><td>${r.n}</td><td style="color:var(--text-dim)">${r.t}</td><td class="n"><span class="pill ${r.nOk===QI.length?'good':r.nOk>=3?'warn':'bad'}">${r.nOk} / ${QI.length}</span></td></tr>`).join('')}
+      <div class="tbl-wrap"><table><thead><tr><th>PSP</th><th class="n">KPI rispettati</th></tr></thead><tbody>
+      ${worst.map(r=>`<tr><td>${r.n}</td><td class="n"><span class="pill ${r.nOk===QI.length?'good':r.nOk>=3?'warn':'bad'}">${r.nOk} / ${QI.length}</span></td></tr>`).join('')}
       </tbody></table></div></section>
-    <section class="card"><div class="card-h"><h2>Esiti positivi nel tempo</h2><span class="sub">media pesata sui volumi, %</span></div>
+   ${/*
+<section class="card"><div class="card-h"><h2>Esiti positivi nel tempo</h2><span class="sub">media pesata sui volumi, %</span></div>
       <div class="chart" id="c-qi"></div>${srcLine('F_KPI_PSP, media pesata su n_eventi')}</section>
+*/ ''}
   </div>`;
 };
 PAGES['qualita-psp'].after = () => {
-  lineChart($('#c-qi'), { labels: MONTHS, fmtV: v=>pct(v), yfmt: v=>fmt(v,0), h:200,
-    series:[{name:'Esiti positivi', c:'--s3', area:1, values: SUCC.map(v=>v+1.4)}] });
+  if ($('#c-qi')) {
+    lineChart($('#c-qi'), { labels: MONTHS, fmtV: v=>pct(v), yfmt: v=>fmt(v,0), h:200,
+      series:[{name:'Esiti positivi', c:'--s3', area:1, values: SUCC.map(v=>v+1.4)}] });
+  }
 };
 
 PAGES.rendicontazione = () => `
